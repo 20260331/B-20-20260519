@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/store/useAppStore';
 import { Send, Loader2 } from 'lucide-react';
 
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
 const Container = styled.div`
   padding: 16px 24px 24px;
   border-top: 1px solid #303030;
@@ -62,30 +64,65 @@ const SendButton = styled(Button)`
 export default function InputArea() {
     const { t } = useTranslation();
     const [input, setInput] = useState('');
-    const { addMessage, isLoading, setLoading } = useAppStore();
+    const { addMessage, isLoading, setLoading, activeSessionId, language } = useAppStore();
 
     const handleSend = async () => {
-        if (!input.trim() || isLoading) return;
+        if (!input.trim() || isLoading || !activeSessionId) return;
 
         const userMessage = input.trim();
         setInput('');
 
-        // Add user message
-        addMessage({
+        addMessage(activeSessionId, {
             role: 'user',
             content: userMessage,
         });
 
+        try {
+            await fetch(`${API_BASE}/api/sessions/${activeSessionId}/messages`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role: 'user', content: userMessage }),
+            });
+        } catch {
+            console.error('Failed to persist user message');
+        }
+
         setLoading(true);
 
-        // Simulate AI response with delay
-        setTimeout(() => {
-            addMessage({
+        try {
+            const res = await fetch(`${API_BASE}/api/chat`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: userMessage,
+                    sessionId: activeSessionId,
+                    language,
+                }),
+            });
+            const data = await res.json();
+
+            addMessage(activeSessionId, {
+                role: 'assistant',
+                content: data.content,
+            });
+
+            try {
+                await fetch(`${API_BASE}/api/sessions/${activeSessionId}/messages`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ role: 'assistant', content: data.content }),
+                });
+            } catch {
+                console.error('Failed to persist assistant message');
+            }
+        } catch {
+            addMessage(activeSessionId, {
                 role: 'assistant',
                 content: t('chat.aiResponse'),
             });
+        } finally {
             setLoading(false);
-        }, 1000);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
