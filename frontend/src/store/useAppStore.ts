@@ -7,17 +7,34 @@ export interface Message {
     timestamp: Date;
 }
 
+export interface Session {
+    id: string;
+    title: string;
+    createdAt: string;
+    updatedAt: string;
+}
+
 export interface AppState {
     // Sidebar state
     activeMenuItem: string;
     setActiveMenuItem: (key: string) => void;
 
-    // Chat state
+    // Session state
+    sessions: Session[];
+    activeSessionId: string | null;
     messages: Message[];
     isLoading: boolean;
+    isSessionsLoading: boolean;
+    setActiveSessionId: (id: string | null) => void;
+    addSession: (session: Session) => void;
+    deleteSession: (id: string) => void;
+    updateSession: (id: string, updates: Partial<Session>) => void;
+    setSessions: (sessions: Session[]) => void;
+    setMessages: (messages: Message[]) => void;
     addMessage: (message: Omit<Message, 'id' | 'timestamp'>) => void;
     clearMessages: () => void;
     setLoading: (loading: boolean) => void;
+    setSessionsLoading: (loading: boolean) => void;
 
     // Theme state
     language: 'en' | 'zh';
@@ -29,9 +46,31 @@ export const useAppStore = create<AppState>((set) => ({
     activeMenuItem: 'chat',
     setActiveMenuItem: (key) => set({ activeMenuItem: key }),
 
-    // Chat state
+    // Session state
+    sessions: [],
+    activeSessionId: null,
     messages: [],
     isLoading: false,
+    isSessionsLoading: false,
+    setActiveSessionId: (id) => set({ activeSessionId: id }),
+    addSession: (session) =>
+        set((state) => ({
+            sessions: [session, ...state.sessions],
+        })),
+    deleteSession: (id) =>
+        set((state) => ({
+            sessions: state.sessions.filter((s) => s.id !== id),
+            activeSessionId: state.activeSessionId === id ? null : state.activeSessionId,
+            messages: state.activeSessionId === id ? [] : state.messages,
+        })),
+    updateSession: (id, updates) =>
+        set((state) => ({
+            sessions: state.sessions.map((s) =>
+                s.id === id ? { ...s, ...updates } : s
+            ),
+        })),
+    setSessions: (sessions) => set({ sessions }),
+    setMessages: (messages) => set({ messages }),
     addMessage: (message) =>
         set((state) => ({
             messages: [
@@ -43,8 +82,9 @@ export const useAppStore = create<AppState>((set) => ({
                 },
             ],
         })),
-    clearMessages: () => set({ messages: [] }),
+    clearMessages: () => set({ messages: [], activeSessionId: null }),
     setLoading: (loading) => set({ isLoading: loading }),
+    setSessionsLoading: (loading) => set({ isSessionsLoading: loading }),
 
     // Theme state
     language: 'zh',
