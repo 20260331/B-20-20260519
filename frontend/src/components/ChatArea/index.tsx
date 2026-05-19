@@ -79,7 +79,10 @@ const WelcomeContainer = styled.div`
 
 export default function ChatArea() {
     const { t } = useTranslation();
-    const { messages, activeMenuItem } = useAppStore();
+    const { activeMenuItem, activeSessionId, sessions, messagesMap } = useAppStore();
+
+    const activeSession = sessions.find((s) => s.id === activeSessionId);
+    const messages = activeSessionId ? messagesMap[activeSessionId] || [] : [];
 
     const renderContent = () => {
         if (activeMenuItem !== 'chat') {
@@ -90,6 +93,18 @@ export default function ChatArea() {
                     </div>
                     <h3>{t('chat.welcome')}</h3>
                     <p>请从左侧菜单选择「对话」开始聊天</p>
+                </WelcomeContainer>
+            );
+        }
+
+        if (!activeSessionId) {
+            return (
+                <WelcomeContainer>
+                    <div className="welcome-icon">
+                        <MessageSquare size={32} color="#ffffff" />
+                    </div>
+                    <h3>{t('chat.welcome')}</h3>
+                    <p>{t('session.noSession')}</p>
                 </WelcomeContainer>
             );
         }
@@ -114,12 +129,14 @@ export default function ChatArea() {
             <Header>
                 <h2>
                     <MessageSquare size={20} />
-                    {t('common.appName')}
+                    {activeMenuItem === 'chat' && activeSession
+                        ? activeSession.title
+                        : t('common.appName')}
                 </h2>
             </Header>
             <ChatContainer>
                 {renderContent()}
-                {activeMenuItem === 'chat' && <InputArea />}
+                {activeMenuItem === 'chat' && activeSessionId && <InputArea />}
             </ChatContainer>
         </StyledContent>
     );

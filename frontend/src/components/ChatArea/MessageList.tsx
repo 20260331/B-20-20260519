@@ -58,7 +58,8 @@ const MessageBubble = styled.div<{ $role: 'user' | 'assistant' }>`
 `;
 
 export default function MessageList() {
-    const { messages } = useAppStore();
+    const { activeSessionId, messagesMap } = useAppStore();
+    const messages = activeSessionId ? messagesMap[activeSessionId] || [] : [];
     const containerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
