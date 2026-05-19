@@ -1,0 +1,48 @@
+services:
+  # 1. 数据库服务 (Database)
+  db:
+    image: mysql:8.0
+    container_name: ai-interaction-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ai_interaction
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # 2. 后端服务 (Backend)
+  backend:
+    build: ./backend
+    container_name: ai-interaction-backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 8000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: ai_interaction
+
+  # 3. 前端服务 (Frontend)
+  frontend:
+    build: ./frontend
+    container_name: ai-interaction-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: http://backend:8000
+
+volumes:
+  mysql_data:

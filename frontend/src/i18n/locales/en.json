@@ -1,0 +1,20 @@
+{
+  "common": {
+    "appName": "AI Interaction Test",
+    "send": "Send",
+    "typing": "Type your message..."
+  },
+  "sidebar": {
+    "explore": "Explore",
+    "files": "Files",
+    "chat": "Chat",
+    "theme": "Theme",
+    "docs": "Docs"
+  },
+  "chat": {
+    "welcome": "Welcome to AI Interaction Test",
+    "welcomeDesc": "Start a conversation with the AI assistant",
+    "emptyMessage": "No messages yet. Start a conversation!",
+    "aiResponse": "I'm an AI assistant. This is a demo response. How can I help you today?"
+  }
+}

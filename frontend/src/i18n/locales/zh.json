@@ -1,0 +1,20 @@
+{
+  "common": {
+    "appName": "AI 交互测试",
+    "send": "发送",
+    "typing": "输入消息..."
+  },
+  "sidebar": {
+    "explore": "探索",
+    "files": "文件",
+    "chat": "对话",
+    "theme": "主题",
+    "docs": "文档"
+  },
+  "chat": {
+    "welcome": "欢迎使用 AI 交互测试",
+    "welcomeDesc": "开始与 AI 助手对话",
+    "emptyMessage": "暂无消息，开始对话吧！",
+    "aiResponse": "我是 AI 助手。这是一个演示回复。有什么可以帮助您的吗？"
+  }
+}
