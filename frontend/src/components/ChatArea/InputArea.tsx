@@ -5,6 +5,7 @@ import { Input, Button } from 'antd';
 import styled from 'styled-components';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/store/useAppStore';
+import { API_BASE_URL } from '@/lib/api';
 import { Send, Loader2 } from 'lucide-react';
 
 const Container = styled.div`
@@ -62,15 +63,15 @@ const SendButton = styled(Button)`
 export default function InputArea() {
     const { t } = useTranslation();
     const [input, setInput] = useState('');
-    const { addMessage, isLoading, setLoading } = useAppStore();
+    const { addMessage, isLoading, setLoading, activeSessionId, language, addSession, setActiveSessionId, updateSession } = useAppStore();
 
     const handleSend = async () => {
         if (!input.trim() || isLoading) return;
 
         const userMessage = input.trim();
+        const requestSessionId = activeSessionId;
         setInput('');
 
-        // Add user message
         addMessage({
             role: 'user',
             content: userMessage,
@@ -78,14 +79,53 @@ export default function InputArea() {
 
         setLoading(true);
 
-        // Simulate AI response with delay
-        setTimeout(() => {
-            addMessage({
-                role: 'assistant',
-                content: t('chat.aiResponse'),
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/chat`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    message: userMessage,
+                    language,
+                    sessionId: requestSessionId,
+                }),
             });
+
+            const data = await response.json();
+
+            if (!requestSessionId && data.sessionId) {
+                const newSession = {
+                    id: data.sessionId,
+                    title: userMessage.substring(0, 20) || t('common.newChat'),
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString(),
+                };
+                addSession(newSession);
+                if (activeSessionId === requestSessionId) {
+                    setActiveSessionId(data.sessionId);
+                }
+            } else if (data.sessionId) {
+                updateSession(data.sessionId, { updatedAt: new Date().toISOString() });
+            }
+
+            if (activeSessionId === (requestSessionId || data.sessionId)) {
+                addMessage({
+                    role: 'assistant',
+                    content: data.content,
+                });
+            }
+        } catch (error) {
+            console.error('Failed to send message:', error);
+            if (activeSessionId === requestSessionId) {
+                addMessage({
+                    role: 'assistant',
+                    content: t('chat.aiResponse'),
+                });
+            }
+        } finally {
             setLoading(false);
-        }, 1000);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
