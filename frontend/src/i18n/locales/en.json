@@ -9,7 +9,10 @@
     "files": "Files",
     "chat": "Chat",
     "theme": "Theme",
-    "docs": "Docs"
+    "docs": "Docs",
+    "sessions": "Sessions",
+    "newSession": "New Session",
+    "noSessions": "No sessions yet"
   },
   "chat": {
     "welcome": "Welcome to AI Interaction Test",

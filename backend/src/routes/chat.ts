@@ -4,11 +4,13 @@ const router = Router();
 
 interface ChatRequest {
     message: string;
+    sessionId?: string;
     language?: 'en' | 'zh';
 }
 
 interface ChatResponse {
     id: string;
+    sessionId: string;
     role: 'assistant';
     content: string;
     timestamp: string;
@@ -31,19 +33,21 @@ const responses = {
     ],
 };
 
-// POST /api/chat - Send a message and get AI response
-router.post('/', async (req: Request<{}, {}, ChatRequest>, res: Response<ChatResponse>) => {
-    const { message, language = 'zh' } = req.body;
+router.post('/', async (req: Request<{}, {}, ChatRequest>, res: Response<ChatResponse | { error: string }>) => {
+    const { message, sessionId, language = 'zh' } = req.body;
 
-    // Simulate processing delay
+    if (!sessionId) {
+        return res.status(400).json({ error: '缺少 sessionId' });
+    }
+
     await new Promise((resolve) => setTimeout(resolve, 500 + Math.random() * 1000));
 
-    // Get random response based on language
     const langResponses = responses[language] || responses.zh;
     const randomResponse = langResponses[Math.floor(Math.random() * langResponses.length)];
 
     const response: ChatResponse = {
         id: `msg-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        sessionId,
         role: 'assistant',
         content: randomResponse,
         timestamp: new Date().toISOString(),
@@ -52,7 +56,6 @@ router.post('/', async (req: Request<{}, {}, ChatRequest>, res: Response<ChatRes
     res.json(response);
 });
 
-// GET /api/chat/history - Get chat history (mock)
 router.get('/history', (req: Request, res: Response) => {
     res.json({
         messages: [],

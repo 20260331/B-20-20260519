@@ -9,7 +9,10 @@
     "files": "文件",
     "chat": "对话",
     "theme": "主题",
-    "docs": "文档"
+    "docs": "文档",
+    "sessions": "会话",
+    "newSession": "新会话",
+    "noSessions": "暂无会话"
   },
   "chat": {
     "welcome": "欢迎使用 AI 交互测试",
