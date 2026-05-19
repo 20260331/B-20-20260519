@@ -1,7 +1,7 @@
 'use client';
 
 import styled from 'styled-components';
-import { useAppStore, Message } from '@/store/useAppStore';
+import { Message } from '@/store/useAppStore';
 import { User, Bot } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
@@ -57,8 +57,11 @@ const MessageBubble = styled.div<{ $role: 'user' | 'assistant' }>`
   }
 `;
 
-export default function MessageList() {
-    const { messages } = useAppStore();
+interface MessageListProps {
+    messages: Message[];
+}
+
+export default function MessageList({ messages }: MessageListProps) {
     const containerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {

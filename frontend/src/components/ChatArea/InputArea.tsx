@@ -62,18 +62,22 @@ const SendButton = styled(Button)`
 export default function InputArea() {
     const { t } = useTranslation();
     const [input, setInput] = useState('');
-    const { addMessage, isLoading, setLoading } = useAppStore();
+    const { addMessage, isLoading, setLoading, activeSessionId } = useAppStore();
 
     const handleSend = async () => {
-        if (!input.trim() || isLoading) return;
+        if (!input.trim() || isLoading || !activeSessionId) return;
 
         const userMessage = input.trim();
         setInput('');
 
-        // Add user message
+        // Lock response to the session it was initiated in
+        const originatingSessionId = activeSessionId;
+
+        // Add user message (bound to originating session)
         addMessage({
             role: 'user',
             content: userMessage,
+            sessionId: originatingSessionId,
         });
 
         setLoading(true);
@@ -83,6 +87,7 @@ export default function InputArea() {
             addMessage({
                 role: 'assistant',
                 content: t('chat.aiResponse'),
+                sessionId: originatingSessionId,
             });
             setLoading(false);
         }, 1000);
